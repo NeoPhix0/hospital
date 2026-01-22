@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useCallback } from 'react';
 import { Loader2, Search, MapPin, Calendar, Users, Send } from 'lucide-react';
 import apiService from '../../services/apiService';
 
@@ -20,18 +20,41 @@ export default function StudentInternships() {
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [applyingId, setApplyingId] = useState<number | null>(null);
+  const [userApplications, setUserApplications] = useState<number[]>([]); // IDs des stages où l'étudiant a postulé
+
+  const fetchData = useCallback(async () => {
+    await Promise.all([fetchInternships(), fetchUserApplications()]);
+  }, []);
 
   useEffect(() => {
-    fetchInternships();
-  }, []);
+    fetchData();
+  }, [fetchData]);
+
+  const fetchUserApplications = async () => {
+    try {
+      const response = await apiService.getStudentApplications() as unknown as {data: Array<Record<string, unknown>>};
+      console.log('Raw applications response:', response);
+      const internshipIds = response.data?.map(app => 
+        (app as {internshipId?: number}).internshipId || 
+        (app as {internship?: {id?: number}}).internship?.id
+      ).filter((id): id is number => id !== undefined) || [];
+      setUserApplications(internshipIds);
+      console.log('User applications:', internshipIds);
+    } catch (err) {
+      console.error('Fetch user applications error:', err);
+      setUserApplications([]);
+    }
+  };
 
   const fetchInternships = async () => {
     try {
       setLoading(true);
       setError(null);
-      const data = (await apiService.getAvailableInternships()) as unknown as Internship[];
-      setInternships(Array.isArray(data) ? data : []);
+      const response = (await apiService.getAvailableInternships()) as unknown as {data: Internship[], total: number, page: number, limit: number, totalPages: number};
+      console.log('Student internships response:', response);
+      setInternships(response.data || []);
     } catch (err) {
+      console.error('Fetch student internships error:', err);
       setError(err instanceof Error ? err.message : 'Impossible de charger les stages');
     } finally {
       setLoading(false);
@@ -61,6 +84,8 @@ export default function StudentInternships() {
       setApplyingId(internshipId);
       await apiService.applyToInternship(internshipId);
       alert('Candidature envoyée ✅');
+      // Ajouter le stage à la liste des applications
+      setUserApplications(prev => [...prev, internshipId]);
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Échec de la candidature');
     } finally {
@@ -157,15 +182,21 @@ export default function StudentInternships() {
               <div className="pt-2 flex justify-end">
                 <button
                   onClick={() => apply(internship.id)}
-                  disabled={applyingId === internship.id}
-                  className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition disabled:opacity-50"
+                  disabled={applyingId === internship.id || userApplications.includes(internship.id)}
+                  className={`px-4 py-2 rounded-lg flex items-center gap-2 transition ${
+                    userApplications.includes(internship.id)
+                      ? 'bg-gray-400 text-white cursor-not-allowed'
+                      : 'bg-green-600 hover:bg-green-700 text-white disabled:opacity-50'
+                  }`}
                 >
                   {applyingId === internship.id ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : userApplications.includes(internship.id) ? (
+                    <span className="text-sm">Déjà postulé</span>
                   ) : (
                     <Send className="w-4 h-4" />
                   )}
-                  Postuler
+                  {userApplications.includes(internship.id) ? 'Déjà postulé' : 'Postuler'}
                 </button>
               </div>
             </div>

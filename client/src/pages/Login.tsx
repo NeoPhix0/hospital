@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { AlertCircle, LogIn } from 'lucide-react';
+import { LogIn, AlertCircle } from 'lucide-react';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -102,12 +102,9 @@ export default function Login() {
           </div>
 
           {/* Footer */}
-          <p className="text-center text-sm text-gray-600 mt-6">
-            Pas encore de compte?{' '}
-            <Link to="/register" className="text-blue-600 hover:underline font-medium">
-              S'enregistrer
-            </Link>
-          </p>
+          <div className="text-center text-sm text-gray-600 mt-6">
+            <p>Contactez votre administrateur pour créer un compte</p>
+          </div>
         </div>
       </div>
     </div>

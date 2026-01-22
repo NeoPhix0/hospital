@@ -2,33 +2,29 @@ import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import apiService from "../../services/apiService";
 
-interface HospitalStats {
-  totalServices: number;
-  activeInternships: number;
-  totalApplications: number;
-  acceptedApplications: number;
-}
-
-interface RecentInternship {
-  id: string;
-  title: string;
-  service: string;
-  startDate: string;
-  endDate: string;
-  applications: number;
-}
-
 interface HospitalDashboardData {
   hospitalName: string;
   address: string;
-  stats: HospitalStats;
-  recentInternships: RecentInternship[];
+  totalServices: number;
+  totalInternships: number;
+  acceptedStudents: number;
+  pendingApplications: number;
+  rejectedApplications: number;
+  totalApplications: number;
+  recentInternships?: Array<{
+    id: number;
+    title: string;
+    description: string;
+    duration: string;
+    slots: number;
+    hospitalService?: {
+      name: string;
+    };
+  }>;
 }
 
 export default function HospitalDashboard() {
-  const [dashboard, setDashboard] = useState<HospitalDashboardData | null>(
-    null,
-  );
+  const [dashboard, setDashboard] = useState<HospitalDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -40,10 +36,18 @@ export default function HospitalDashboard() {
     try {
       setLoading(true);
       setError(null);
-      const data =
-        (await apiService.getHospitalDashboard()) as unknown as HospitalDashboardData;
-      setDashboard(data);
+      const data = (await apiService.getHospitalDashboard()) as unknown;
+      console.log('Dashboard response:', data);
+      
+      // Vérifier que les données ont la structure attendue
+      if (data && typeof data === 'object' && 'totalServices' in data) {
+        setDashboard(data as HospitalDashboardData);
+      } else {
+        console.error('Invalid dashboard data structure:', data);
+        setError('Invalid dashboard data structure');
+      }
     } catch (err) {
+      console.error('Fetch dashboard error:', err);
       setError(err instanceof Error ? err.message : "Failed to load dashboard");
     } finally {
       setLoading(false);
@@ -78,17 +82,17 @@ export default function HospitalDashboard() {
     <div className="space-y-6">
       {/* Header */}
       <div className="bg-gradient-to-r from-purple-500 to-purple-700 text-white p-6 rounded-lg">
-        <h1 className="text-3xl font-bold">{dashboard.hospitalName}</h1>
-        <p className="text-purple-100">{dashboard.address}</p>
+        <h1 className="text-3xl font-bold">{dashboard?.hospitalName || 'Tableau de Bord Hospitalier'}</h1>
+        <p className="text-purple-100">{dashboard?.address || 'Gérez vos services et stages'}</p>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
         {/* Total Services */}
         <div className="bg-purple-50 p-6 rounded-lg border border-purple-200">
           <p className="text-gray-600 text-sm font-medium">Services</p>
           <p className="text-4xl font-bold text-purple-600 mt-2">
-            {dashboard.stats?.totalServices || 0}
+            {dashboard?.totalServices || 0}
           </p>
         </div>
 
@@ -96,23 +100,31 @@ export default function HospitalDashboard() {
         <div className="bg-blue-50 p-6 rounded-lg border border-blue-200">
           <p className="text-gray-600 text-sm font-medium">Stages Actifs</p>
           <p className="text-4xl font-bold text-blue-600 mt-2">
-            {dashboard.stats?.activeInternships || 0}
+            {dashboard?.totalInternships || 0}
           </p>
         </div>
 
-        {/* Total Applications */}
-        <div className="bg-orange-50 p-6 rounded-lg border border-orange-200">
-          <p className="text-gray-600 text-sm font-medium">Candidatures</p>
-          <p className="text-4xl font-bold text-orange-600 mt-2">
-            {dashboard.stats?.totalApplications || 0}
+        {/* Pending Applications */}
+        <div className="bg-yellow-50 p-6 rounded-lg border border-yellow-200">
+          <p className="text-gray-600 text-sm font-medium">En Attente</p>
+          <p className="text-4xl font-bold text-yellow-600 mt-2">
+            {dashboard?.pendingApplications || 0}
           </p>
         </div>
 
-        {/* Accepted */}
+        {/* Accepted Students */}
         <div className="bg-green-50 p-6 rounded-lg border border-green-200">
-          <p className="text-gray-600 text-sm font-medium">Acceptées</p>
+          <p className="text-gray-600 text-sm font-medium">Acceptés</p>
           <p className="text-4xl font-bold text-green-600 mt-2">
-            {dashboard.stats?.acceptedApplications || 0}
+            {dashboard?.acceptedStudents || 0}
+          </p>
+        </div>
+
+        {/* Rejected Applications */}
+        <div className="bg-red-50 p-6 rounded-lg border border-red-200">
+          <p className="text-gray-600 text-sm font-medium">Refusées</p>
+          <p className="text-4xl font-bold text-red-600 mt-2">
+            {dashboard?.rejectedApplications || 0}
           </p>
         </div>
       </div>
@@ -120,56 +132,40 @@ export default function HospitalDashboard() {
       {/* Recent Internships */}
       <div className="bg-white rounded-lg border border-gray-200 p-6">
         <h2 className="text-xl font-bold text-gray-800 mb-4">Stages Récents</h2>
-        {dashboard.recentInternships &&
-        dashboard.recentInternships.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-gray-200">
-                  <th className="text-left py-3 px-4 font-semibold text-gray-700">
-                    Titre
-                  </th>
-                  <th className="text-left py-3 px-4 font-semibold text-gray-700">
-                    Service
-                  </th>
-                  <th className="text-left py-3 px-4 font-semibold text-gray-700">
-                    Période
-                  </th>
-                  <th className="text-left py-3 px-4 font-semibold text-gray-700">
-                    Candidatures
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {dashboard.recentInternships.map((internship) => (
-                  <tr
-                    key={internship.id}
-                    className="border-b border-gray-100 hover:bg-gray-50"
-                  >
-                    <td className="py-3 px-4 text-gray-800 font-medium">
-                      {internship.title}
-                    </td>
-                    <td className="py-3 px-4 text-gray-800">
-                      {internship.service}
-                    </td>
-                    <td className="py-3 px-4 text-sm text-gray-600">
-                      {new Date(internship.startDate).toLocaleDateString()} -{" "}
-                      {new Date(internship.endDate).toLocaleDateString()}
-                    </td>
-                    <td className="py-3 px-4">
-                      <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-semibold">
-                        {internship.applications}
+        {dashboard?.recentInternships && dashboard.recentInternships.length > 0 ? (
+          <div className="space-y-4">
+            {dashboard.recentInternships.map((internship) => (
+              <div key={internship.id} className="border border-gray-200 rounded-lg p-4">
+                <div className="flex justify-between items-start">
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-gray-800">{internship.title}</h3>
+                    <p className="text-gray-600 text-sm mt-1">{internship.description}</p>
+                    <div className="flex items-center gap-4 mt-2">
+                      <span className="text-sm text-gray-500">
+                        <span className="font-medium">Durée:</span> {internship.duration}
                       </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                      <span className="text-sm text-gray-500">
+                        <span className="font-medium">Places:</span> {internship.slots}
+                      </span>
+                      {internship.hospitalService ? (
+                        <span className="text-sm text-gray-500">
+                          <span className="font-medium">Service:</span> {internship.hospitalService.name}
+                        </span>
+                      ) : (
+                        <span className="text-sm text-yellow-600 bg-yellow-50 px-2 py-1 rounded">
+                          <span className="font-medium">Service:</span> Non assigné
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         ) : (
-          <p className="text-gray-500 text-center py-8">
-            Pas de stages récents
-          </p>
+          <div className="text-gray-500 text-center py-8">
+            <p>Aucun stage récent à afficher</p>
+          </div>
         )}
       </div>
     </div>

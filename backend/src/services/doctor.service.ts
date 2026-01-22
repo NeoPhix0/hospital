@@ -54,7 +54,7 @@ export const getApplicationsForDoctor = async (userId: number) => {
     .leftJoinAndSelect('student.user', 'user')
     .leftJoinAndSelect('app.internship', 'internship')
     .leftJoinAndSelect('internship.hospitalService', 'service')
-    .where('service.id IN (:...serviceIds)', { serviceIds })
+    .where('internship.hospitalService.id IN (:...serviceIds)', { serviceIds })
     .getMany();
 };
 
@@ -208,4 +208,70 @@ export const getDoctorEvaluations = async (userId: number) => {
     where: { doctor: { id: doctor.id } },
     relations: ['student', 'student.user'],
   });
+};
+
+export const getDoctorDashboard = async (userId: number) => {
+  const doctorRepo = AppDataSource.getRepository(Doctor);
+  const applicationRepo = AppDataSource.getRepository(InternshipApplication);
+  const evaluationRepo = AppDataSource.getRepository(Evaluation);
+  
+  const doctor = await doctorRepo.findOne({
+    where: { user: { id: userId } },
+    relations: ['user', 'hospital', 'services'],
+  });
+
+  if (!doctor) {
+    throw new Error("Doctor not found");
+  }
+
+  // Get applications through doctor's services
+  let applications: InternshipApplication[] = [];
+  if (doctor.services && doctor.services.length > 0) {
+    const serviceIds = doctor.services.map(s => s.id);
+    
+    // Get all applications and filter by service
+    const allApplications = await applicationRepo.find({
+      relations: ['student', 'student.user', 'internship', 'internship.hospitalService', 'internship.hospital'],
+    });
+    
+    // Filter applications where the internship belongs to doctor's services
+    applications = allApplications.filter(app => 
+      app.internship && app.internship.hospitalService && serviceIds.includes(app.internship.hospitalService.id)
+    );
+  }
+
+  const pendingCount = applications.filter(a => a.status === ApplicationStatus.PENDING).length;
+  const acceptedCount = applications.filter(a => a.status === ApplicationStatus.ACCEPTED).length;
+  const rejectedCount = applications.filter(a => a.status === ApplicationStatus.REJECTED).length;
+
+  // Get recent applications (latest 5)
+  const recentApplications = applications
+    .sort((a, b) => new Date(b.createdAt!).getTime() - new Date(a.createdAt!).getTime())
+    .slice(0, 5)
+    .map(app => ({
+      id: app.id,
+      studentName: `${app.student?.firstName || ''} ${app.student?.lastName || ''}`,
+      service: app.internship?.hospitalService?.name || 'Unknown',
+      internshipTitle: app.internship?.title || 'Unknown',
+      status: app.status,
+      appliedDate: app.createdAt,
+    }));
+
+  // Get evaluations count
+  const evaluations = await evaluationRepo.find({
+    where: { doctor: { id: doctor.id } },
+  });
+
+  return {
+    doctorName: `${doctor.firstName} ${doctor.lastName}`,
+    service: doctor.services?.map(s => s.name).join(', ') || 'No service assigned',
+    applicationStats: {
+      total: applications.length,
+      pending: pendingCount,
+      accepted: acceptedCount,
+      rejected: rejectedCount,
+    },
+    recentApplications,
+    evaluationsCount: evaluations.length,
+  };
 };

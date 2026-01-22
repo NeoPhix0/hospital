@@ -17,6 +17,9 @@ router.post('/users/student', validate(CreateStudentDTO), AdminController.create
 router.post('/users/doctor', validate(CreateDoctorDTO), AdminController.createDoctor);
 router.post('/users/hospital', validate(CreateHospitalDTO), AdminController.createHospital);
 
+// Assignation des médecins aux hôpitaux
+router.post('/doctors/:doctorId/assign-hospital/:hospitalId', AdminController.assignDoctorToHospital);
+
 // Gestion des utilisateurs
 router.get('/users', AdminController.getAllUsers);
 router.get('/users/:userId', AdminController.getUserById);
@@ -33,5 +36,11 @@ router.delete('/doctors/:doctorId/services/:serviceId', AdminController.removeDo
 // Tableau de bord
 router.get('/dashboard', AdminController.getDashboard);
 router.get('/stats', AdminController.getGlobalStats);
+
+// Établissements
+router.get('/establishments', AdminController.getHospitalWithServices);
+
+// Statistiques mensuelles
+router.get('/monthly-stats', AdminController.getMonthlyStats);
 
 export default router;

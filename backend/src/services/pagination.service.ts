@@ -23,13 +23,19 @@ export const getInternshipsWithPagination = async (
 
   const [internships, total] = await internshipRepo.findAndCount({
     where,
-    relations: ['hospital'],
+    relations: ['hospital', 'hospitalService'],
     skip,
     take,
     order: buildOrderBy(filterOpts, ['createdAt', 'title', 'slots']),
   });
 
-  return calculatePagination(internships, total, paginationOpts.page, paginationOpts.limit);
+  // Transformer les données pour inclure serviceName
+  const transformedInternships = internships.map(internship => ({
+    ...internship,
+    serviceName: internship.hospitalService?.name || null
+  }));
+
+  return calculatePagination(transformedInternships, total, paginationOpts.page, paginationOpts.limit);
 };
 
 export const getApplicationsWithPagination = async (

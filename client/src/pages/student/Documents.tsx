@@ -24,8 +24,16 @@ export default function StudentDocuments() {
     try {
       setLoading(true);
       setError(null);
-      const data = (await apiService.getStudentDocuments()) as unknown as StudentDocument[];
-      setDocuments(Array.isArray(data) ? data : []);
+      const response = await apiService.getStudentDocuments();
+      
+      // L'API retourne {documents: [...], count: 1}
+      const data = response.data || response;
+      
+      if (data && data.documents) {
+        setDocuments(Array.isArray(data.documents) ? data.documents : []);
+      } else {
+        setDocuments([]);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Impossible de charger les documents');
     } finally {
@@ -41,7 +49,7 @@ export default function StudentDocuments() {
       setSelectedFiles(null);
       await fetchDocuments();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Échec de l’upload');
+      alert(err instanceof Error ? err.message : 'Échec de l\'upload');
     } finally {
       setUploading(false);
     }
@@ -166,38 +174,53 @@ export default function StudentDocuments() {
 
       {documents.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {documents.map((doc) => (
-            <div
-              key={doc.path}
-              className="bg-white rounded-lg border border-gray-200 p-5 flex flex-col gap-3"
-            >
-              <div className="flex items-start gap-3">
-                <div className="p-3 bg-blue-50 rounded-lg">
-                  <FileText className="w-5 h-5 text-blue-600" />
-                </div>
-                <div className="flex-1">
-                  <p className="font-semibold text-gray-800 truncate">{doc.filename}</p>
-                  <p className="text-sm text-gray-500">
-                    {doc.size ? `${Math.round(doc.size / 1024)} Ko` : 'Taille inconnue'}
-                  </p>
-                  {doc.uploadedAt ? (
-                    <p className="text-xs text-gray-400">
-                      Ajouté le {new Date(doc.uploadedAt).toLocaleDateString('fr-FR')}
+          {documents.map((doc) => {
+            // Si doc est une chaîne (chemin), extraire le nom du fichier
+            const docPath = typeof doc === 'string' ? doc : doc.path;
+            const filename = typeof doc === 'string' ? docPath.split('/').pop() || docPath : doc.filename;
+            
+            return (
+              <div
+                key={docPath}
+                className="bg-white rounded-lg border border-gray-200 p-5 flex flex-col gap-3"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="p-3 bg-blue-50 rounded-lg">
+                    <FileText className="w-5 h-5 text-blue-600" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="font-semibold text-gray-800 truncate" title={filename}>
+                      {filename.length > 20 ? filename.substring(0, 20) + '...' : filename}
                     </p>
-                  ) : null}
+                    <p className="text-sm text-gray-500 truncate" title={docPath}>
+                      {docPath.length > 30 ? docPath.substring(0, 30) + '...' : docPath}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between pt-2">
+                  <span className="text-xs text-gray-400">
+                    Fichier
+                  </span>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => window.open(`http://localhost:3000${docPath}`, '_blank')}
+                      className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition"
+                      title="Télécharger"
+                    >
+                      <Download className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={() => handleDelete({ path: docPath, filename })}
+                      className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition"
+                      title="Supprimer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
               </div>
-
-              <div className="flex justify-end">
-                <button
-                  onClick={() => handleDelete(doc)}
-                  className="text-red-600 hover:text-red-700 flex items-center gap-1 text-sm"
-                >
-                  <Trash2 className="w-4 h-4" /> Supprimer
-                </button>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       ) : (
         <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">

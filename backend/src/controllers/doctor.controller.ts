@@ -196,3 +196,18 @@ export const getEvaluations = async (req: AuthRequest, res: Response) => {
     return res.status(500).json({ message: "Internal server error" });
   }
 };
+
+export const getDashboard = async (req: AuthRequest, res: Response) => {
+  try {
+    if (!req.user?.userId) {
+      return res.status(400).json({ message: "User ID not found in token" });
+    }
+
+    const dashboard = await DoctorService.getDoctorDashboard(req.user.userId);
+
+    return res.status(200).json(dashboard);
+  } catch (error) {
+    console.error("Get doctor dashboard error:", error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};

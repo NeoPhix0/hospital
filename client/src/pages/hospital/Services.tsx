@@ -33,9 +33,11 @@ export default function HospitalServices() {
     try {
       setLoading(true);
       setError(null);
-      const data = (await apiService.getHospitalServices()) as unknown as Service[];
-      setServices(data);
+      const response = (await apiService.getHospitalServices()) as unknown as {data: Service[], total: number, page: number, limit: number, totalPages: number};
+      console.log('Services response:', response);
+      setServices(response.data || []);
     } catch (err) {
+      console.error('Fetch services error:', err);
       setError(err instanceof Error ? err.message : 'Failed to load services');
     } finally {
       setLoading(false);
@@ -46,12 +48,12 @@ export default function HospitalServices() {
     try {
       setSubmitting(true);
       if (editingId) {
-        await apiService.updateService(editingId, form);
+        await apiService.updateService(editingId, form as unknown as Record<string, unknown>);
         setServices(
           services.map((s) => (s.id === editingId ? { ...s, ...form } : s))
         );
       } else {
-        await apiService.createService(form);
+        await apiService.createService(form as unknown as Record<string, unknown>);
         await fetchServices();
       }
       resetForm();

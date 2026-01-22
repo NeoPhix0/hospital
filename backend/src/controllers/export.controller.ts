@@ -80,4 +80,43 @@ export class ExportController {
       next(error);
     }
   }
+
+  /**
+   * Export all hospitals as Excel (admin only)
+   * GET /api/export/hospitals/excel
+   */
+  async exportHospitalsExcel(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      await exportService.exportHospitalsExcel(res);
+      logger.info('Hospitals Excel exported');
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * Export all doctors as Excel (admin only)
+   * GET /api/export/doctors/excel
+   */
+  async exportDoctorsExcel(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      await exportService.exportDoctorsExcel(res);
+      logger.info('Doctors Excel exported');
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  /**
+   * Export global statistics as PDF (admin only)
+   * GET /api/export/global-stats/pdf
+   */
+  async exportGlobalStatsPDF(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      await exportService.exportGlobalStatsPDF(res);
+      logger.info('Global stats PDF exported');
+    } catch (error) {
+      next(error);
+    }
+  }
 }

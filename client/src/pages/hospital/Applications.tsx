@@ -1,15 +1,24 @@
 import { useEffect, useState } from 'react';
-import { Loader2, Check, X } from 'lucide-react';
+import { Loader2, Check, X, RefreshCw } from 'lucide-react';
 import apiService from '../../services/apiService';
 
 interface StudentApplication {
   id: string;
-  studentName: string;
-  email: string;
-  internshipTitle: string;
-  service: string;
-  appliedDate: string;
+  student: {
+    user: {
+      firstName: string;
+      lastName: string;
+      email: string;
+    };
+  };
+  internship: {
+    title: string;
+    hospitalService?: {
+      name: string;
+    };
+  };
   status: 'PENDING' | 'ACCEPTED' | 'REJECTED';
+  createdAt: string;
 }
 
 export default function HospitalApplications() {
@@ -21,15 +30,24 @@ export default function HospitalApplications() {
 
   useEffect(() => {
     fetchApplications();
+    
+    // Rafraîchir toutes les 30 secondes pour voir les nouvelles candidatures
+    const interval = setInterval(fetchApplications, 30000);
+    
+    return () => clearInterval(interval);
   }, []);
 
   const fetchApplications = async () => {
     try {
       setLoading(true);
       setError(null);
-      const data = (await apiService.getHospitalApplications()) as unknown as StudentApplication[];
-      setApplications(data);
+      const response = (await apiService.getHospitalApplications()) as unknown as {data: StudentApplication[], total: number, page: number, limit: number, totalPages: number};
+      console.log('Applications response:', response);
+      console.log('Applications data length:', response.data?.length);
+      console.log('Applications statuses:', response.data?.map(app => ({ id: app.id, status: app.status })));
+      setApplications(response.data || []);
     } catch (err) {
+      console.error('Fetch applications error:', err);
       setError(err instanceof Error ? err.message : 'Failed to load applications');
     } finally {
       setLoading(false);
@@ -39,32 +57,26 @@ export default function HospitalApplications() {
   const handleAccept = async (applicationId: string) => {
     try {
       setActionLoading(applicationId);
-      await apiService.acceptApplication(applicationId);
-      setApplications(
-        applications.map((app) =>
-          app.id === applicationId ? { ...app, status: 'ACCEPTED' } : app
-        )
-      );
-    } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to accept application');
+      await apiService.acceptHospitalApplication(Number(applicationId));
+      // Rafraîchir les applications pour voir le statut mis à jour
+      await fetchApplications();
+    } catch (error) {
+      console.error('Error accepting application:', error);
     } finally {
-      setActionLoading(null);
+      setActionLoading('');
     }
   };
 
   const handleReject = async (applicationId: string) => {
     try {
       setActionLoading(applicationId);
-      await apiService.rejectApplication(applicationId);
-      setApplications(
-        applications.map((app) =>
-          app.id === applicationId ? { ...app, status: 'REJECTED' } : app
-        )
-      );
-    } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to reject application');
+      await apiService.rejectHospitalApplication(Number(applicationId));
+      // Rafraîchir les applications pour voir le statut mis à jour
+      await fetchApplications();
+    } catch (error) {
+      console.error('Error rejecting application:', error);
     } finally {
-      setActionLoading(null);
+      setActionLoading('');
     }
   };
 
@@ -90,9 +102,18 @@ export default function HospitalApplications() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-gray-800">Candidatures des Étudiants</h1>
-        <p className="text-gray-600 mt-2">Examinez et gérez les candidatures reçues</p>
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-800">Candidatures des Étudiants</h1>
+          <p className="text-gray-600 mt-2">Examinez et gérez les candidatures reçues</p>
+        </div>
+        <button
+          onClick={fetchApplications}
+          className="flex items-center gap-2 px-4 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600 transition"
+        >
+          <RefreshCw className="w-4 h-4" />
+          Rafraîchir
+        </button>
       </div>
 
       {/* Filter Buttons */}
@@ -130,8 +151,10 @@ export default function HospitalApplications() {
                 <div className="flex-1">
                   <div className="flex items-center gap-4">
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-800">{app.studentName}</h3>
-                      <p className="text-sm text-gray-500">{app.email}</p>
+                      <h3 className="text-lg font-semibold text-gray-800">
+                        {app.student?.user?.firstName} {app.student?.user?.lastName}
+                      </h3>
+                      <p className="text-sm text-gray-500">{app.student?.user?.email}</p>
                     </div>
                     <span
                       className={`px-3 py-1 rounded-full text-xs font-semibold ${
@@ -153,16 +176,16 @@ export default function HospitalApplications() {
                   <div className="mt-4 grid grid-cols-2 gap-4">
                     <div>
                       <p className="text-xs text-gray-500 uppercase">Stage</p>
-                      <p className="text-sm font-medium text-gray-800">{app.internshipTitle}</p>
+                      <p className="text-sm font-medium text-gray-800">{app.internship?.title}</p>
                     </div>
                     <div>
                       <p className="text-xs text-gray-500 uppercase">Service</p>
-                      <p className="text-sm font-medium text-gray-800">{app.service}</p>
+                      <p className="text-sm font-medium text-gray-800">{app.internship?.hospitalService?.name}</p>
                     </div>
                     <div className="col-span-2">
                       <p className="text-xs text-gray-500 uppercase">Date de Candidature</p>
                       <p className="text-sm text-gray-700">
-                        {new Date(app.appliedDate).toLocaleDateString('fr-FR')}
+                        {new Date(app.createdAt).toLocaleDateString('fr-FR')}
                       </p>
                     </div>
                   </div>

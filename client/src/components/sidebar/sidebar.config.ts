@@ -7,20 +7,21 @@ export interface SidebarLink {
 
 export const sidebarConfig: Record<UserRole, SidebarLink[]> = {
   ADMIN: [
-    { label: 'Tableau de bord', path: '/admin' },
+    { label: 'Tableau de bord', path: '/admin/dashboard' },
     { label: 'Établissements', path: '/admin/establishments' },
     { label: 'Utilisateurs', path: '/admin/users' },
     { label: 'Rapports', path: '/admin/reports' },
   ],
 
   DOCTOR: [
-    { label: 'Tableau de bord', path: '/doctor' },
+    { label: 'Tableau de bord', path: '/doctor/dashboard' },
     { label: 'Candidatures', path: '/doctor/applications' },
     { label: 'Évaluations', path: '/doctor/evaluations' },
+    { label: 'Profil', path: '/doctor/profile' },
   ],
 
   STUDENT: [
-    { label: 'Tableau de bord', path: '/student'},
+    { label: 'Tableau de bord', path: '/student/dashboard'},
     { label: 'Stages', path: '/student/internships' },
     { label: 'Documents', path: '/student/documents' },
     { label: 'Candidatures', path: '/student/applications' },
@@ -29,7 +30,7 @@ export const sidebarConfig: Record<UserRole, SidebarLink[]> = {
   ],
 
   HOSPITAL: [
-    { label: 'Tableau de bord', path: '/hospital' },
+    { label: 'Tableau de bord', path: '/hospital/dashboard' },
     { label: 'Services', path: '/hospital/services' },
     { label: 'Stages', path: '/hospital/internships' },
     { label: 'Candidatures', path: '/hospital/applications' },

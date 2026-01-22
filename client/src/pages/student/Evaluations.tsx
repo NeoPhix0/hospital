@@ -68,9 +68,9 @@ export default function StudentEvaluations() {
             <div key={evalue.id} className="bg-white rounded-lg shadow hover:shadow-md transition p-6">
               <div className="flex items-start justify-between mb-4">
                 <div>
-                  <h3 className="text-xl font-bold text-gray-800">Dr. {evalue.doctorName}</h3>
-                  <p className="text-gray-600">Hôpital: {evalue.hospitalName}</p>
-                  <p className="text-gray-600">Service: {evalue.serviceName}</p>
+                  <h3 className="text-xl font-bold text-gray-800">Évaluation #{evalue.id}</h3>
+                  <p className="text-gray-600">Date: {evalue.createdAt ? new Date(evalue.createdAt).toLocaleDateString() : 'N/A'}</p>
+                  <p className="text-gray-600">Score: {evalue.score}/20</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="flex items-center gap-1">

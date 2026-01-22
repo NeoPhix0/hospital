@@ -52,15 +52,26 @@ export const updateProfile = async (req: AuthRequest, res: Response) => {
 
 export const uploadDocuments = async (req: AuthRequest, res: Response) => {
   try {
+    console.log("=== UPLOAD DOCUMENTS START ===");
+    console.log("User ID:", req.user?.userId);
+    
     if (!req.user?.userId) {
       return res.status(400).json({ message: "User ID not found in token" });
     }
 
     const files = (req as any).files as Express.Multer.File[];
+    console.log("Files received:", files?.length || 0);
 
     if (!files || files.length === 0) {
       return res.status(400).json({ message: "No files provided" });
     }
+
+    console.log("File details:", files.map(f => ({ 
+      originalname: f.originalname, 
+      mimetype: f.mimetype, 
+      size: f.size,
+      filename: f.filename 
+    })));
 
     const updatedStudent = await DocumentService.uploadDocuments(req.user.userId, files);
 
@@ -69,8 +80,12 @@ export const uploadDocuments = async (req: AuthRequest, res: Response) => {
       documents: updatedStudent.piecesJustificatives,
     });
   } catch (error: any) {
-    console.error("Upload documents error:", error);
-    if (error.message.includes("Invalid file type")) {
+    console.error("=== UPLOAD DOCUMENTS ERROR ===");
+    console.error("Error type:", typeof error);
+    console.error("Error message:", error.message);
+    console.error("Error stack:", error.stack);
+    
+    if (error.message && error.message.includes("Invalid file type")) {
       return res.status(400).json({ message: error.message });
     }
     return res.status(500).json({ message: "Internal server error" });

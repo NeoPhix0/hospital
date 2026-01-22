@@ -11,13 +11,19 @@ if (!fs.existsSync(uploadsDir)) {
 // Configuration du stockage
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
+    console.log("=== MULTER DESTINATION ===");
+    console.log("Uploads dir:", uploadsDir);
+    console.log("File:", file.originalname);
     cb(null, uploadsDir);
   },
   filename: (req, file, cb) => {
+    console.log("=== MULTER FILENAME ===");
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
     const ext = path.extname(file.originalname);
     const name = path.basename(file.originalname, ext);
-    cb(null, `${name}-${uniqueSuffix}${ext}`);
+    const filename = `${name}-${uniqueSuffix}${ext}`;
+    console.log("Generated filename:", filename);
+    cb(null, filename);
   },
 });
 

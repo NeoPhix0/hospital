@@ -3,6 +3,10 @@ import { Student } from "../entities/student.entity";
 import { saveDocument, deleteDocument } from "./file.service";
 
 export const uploadDocuments = async (userId: number, files: Express.Multer.File[]) => {
+  console.log("=== DOCUMENT SERVICE START ===");
+  console.log("User ID:", userId);
+  console.log("Files count:", files?.length || 0);
+  
   if (!files || files.length === 0) {
     throw new Error("No files provided");
   }
@@ -16,9 +20,18 @@ export const uploadDocuments = async (userId: number, files: Express.Multer.File
     throw new Error("Student not found");
   }
 
+  console.log("Student found:", student.id);
+
   try {
     // Sauvegarder les chemins des fichiers
-    const documentPaths = files.map(file => saveDocument(file));
+    const documentPaths = files.map(file => {
+      console.log("Processing file:", file.originalname);
+      const path = saveDocument(file);
+      console.log("File saved to:", path);
+      return path;
+    });
+
+    console.log("Document paths:", documentPaths);
 
     // Ajouter aux documents existants
     if (!student.piecesJustificatives) {
@@ -26,9 +39,14 @@ export const uploadDocuments = async (userId: number, files: Express.Multer.File
     }
 
     student.piecesJustificatives = [...student.piecesJustificatives, ...documentPaths];
+    console.log("Final documents array:", student.piecesJustificatives);
 
-    return studentRepo.save(student);
+    const result = await studentRepo.save(student);
+    console.log("Save result:", result);
+    return result;
   } catch (error) {
+    console.error("=== DOCUMENT SERVICE ERROR ===");
+    console.error("Error:", error);
     // Supprimer les fichiers en cas d'erreur
     files.forEach(file => {
       deleteDocument(`/uploads/${file.filename}`);

@@ -48,4 +48,28 @@ router.get(
   (req, res, next) => controller.exportApplicationsExcel(req, res, next)
 );
 
+/**
+ * Additional admin export routes
+ */
+router.get(
+  '/hospitals/excel',
+  authenticateToken,
+  requireRole([UserRole.ADMIN]),
+  (req, res, next) => controller.exportHospitalsExcel(req, res, next)
+);
+
+router.get(
+  '/doctors/excel',
+  authenticateToken,
+  requireRole([UserRole.ADMIN]),
+  (req, res, next) => controller.exportDoctorsExcel(req, res, next)
+);
+
+router.get(
+  '/global-stats/pdf',
+  authenticateToken,
+  requireRole([UserRole.ADMIN]),
+  (req, res, next) => controller.exportGlobalStatsPDF(req, res, next)
+);
+
 export default router;

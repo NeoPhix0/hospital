@@ -234,7 +234,7 @@ Hospital:
 ### Prochaines Priorités
 1. Compléter les pages Doctor/Hospital/Admin
 2. Ajouter la navigation globale (Sidebar/Header)
-3. Ajouter les pages manquantes (Notifications, Settings)
+3. Ajouter les pages manquantes (Settings)
 4. Tests E2E
 5. Optimisation performance
 

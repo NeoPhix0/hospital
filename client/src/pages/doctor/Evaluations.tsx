@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Spinner, Save, Plus, FilePlus2 } from 'lucide-react';
+import { Loader2, Save, Plus, FilePlus2 } from 'lucide-react';
 import apiService from '../../services/apiService';
 
 interface StudentEvaluation {
@@ -25,6 +25,14 @@ interface AcceptedApplication {
   studentName: string;
   internshipTitle: string;
 }
+
+type DoctorApplicationItem = {
+  id: string;
+  studentId?: number;
+  studentName: string;
+  internshipTitle: string;
+  status: string;
+};
 
 export default function DoctorEvaluations() {
   const [evaluations, setEvaluations] = useState<StudentEvaluation[]>([]);
@@ -57,8 +65,11 @@ export default function DoctorEvaluations() {
         apiService.getDoctorApplications(),
       ]);
 
-      setEvaluations(evals as unknown as StudentEvaluation[]);
-      const acceptedApps = (apps as any[]).filter((a) => a.status === 'ACCEPTED');
+      const evalsData = Array.isArray(evals) ? (evals as unknown as StudentEvaluation[]) : [];
+      setEvaluations(evalsData);
+
+      const appsData = Array.isArray(apps) ? (apps as unknown as DoctorApplicationItem[]) : [];
+      const acceptedApps = appsData.filter((a) => a.status === 'ACCEPTED');
       setAccepted(
         acceptedApps.map((a) => ({
           id: a.id,
@@ -127,7 +138,7 @@ export default function DoctorEvaluations() {
   if (loading) {
     return (
       <div className="flex justify-center items-center h-screen">
-        <Spinner className="w-8 h-8 text-blue-600 animate-spin" />
+        <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
       </div>
     );
   }
@@ -229,7 +240,7 @@ export default function DoctorEvaluations() {
               disabled={submitting}
               className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition disabled:opacity-50"
             >
-              {submitting ? <Spinner className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+              {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               Créer
             </button>
           </div>
@@ -314,7 +325,7 @@ export default function DoctorEvaluations() {
                       className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition disabled:opacity-50"
                     >
                       {submitting ? (
-                        <Spinner className="w-4 h-4 animate-spin" />
+                        <Loader2 className="w-4 h-4 animate-spin" />
                       ) : (
                         <Save className="w-4 h-4" />
                       )}

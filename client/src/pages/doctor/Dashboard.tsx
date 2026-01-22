@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Spinner } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import apiService from '../../services/apiService';
 
 interface ApplicationStats {
@@ -50,7 +50,7 @@ export default function DoctorDashboard() {
   if (loading) {
     return (
       <div className="flex justify-center items-center h-screen">
-        <Spinner className="w-8 h-8 text-blue-600 animate-spin" />
+        <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
       </div>
     );
   }

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import apiService from '../../services/apiService';
-import { User, Mail, Save } from 'lucide-react';
+import { User, Mail, Save, Download } from 'lucide-react';
 
 interface StudentProfile {
-  id: string;
+  id: number;
   firstName: string;
   lastName: string;
   email: string;
@@ -17,9 +17,39 @@ export default function StudentProfile() {
   const [isEditing, setIsEditing] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [formData, setFormData] = useState({ firstName: '', lastName: '' });
+
+  const handleExportProfile = async () => {
+    try {
+      setIsExporting(true);
+      const response = await apiService.exportStudentProfilePDF();
+      console.log("Export profile response:", response);
+      
+      // L'API peut retourner le Blob soit dans response.data soit directement dans response
+      const blobData = response.data || response;
+      console.log("Profile blob data:", blobData);
+      
+      if (blobData instanceof Blob) {
+        const url = window.URL.createObjectURL(blobData);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'student_profile.pdf';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
+      } else {
+        setError("Export failed: Invalid response format");
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Export failed');
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   useEffect(() => {
     fetchProfile();
@@ -27,11 +57,12 @@ export default function StudentProfile() {
 
   const fetchProfile = async () => {
     try {
-      const data = (await apiService.getStudentProfile()) as unknown as StudentProfile;
+      const response = await apiService.getStudentProfile();
+      const data = response.data as StudentProfile;
       setProfile(data);
       setFormData({ firstName: data.firstName, lastName: data.lastName });
-    } catch (err: Error | unknown) {
-      setError((err as Error).message || 'Failed to load profile');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to load profile');
     } finally {
       setIsLoading(false);
     }
@@ -49,12 +80,14 @@ export default function StudentProfile() {
 
     try {
       await apiService.updateStudentProfile(formData);
-      setProfile({ ...profile, ...formData });
+      if (profile) {
+        setProfile({ ...profile, ...formData });
+      }
       setIsEditing(false);
       setSuccess('Profil mise à jour avec succès!');
       setTimeout(() => setSuccess(''), 3000);
-    } catch (err: any) {
-      setError(err.message || 'Failed to update profile');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to update profile');
     } finally {
       setIsSaving(false);
     }
@@ -162,12 +195,22 @@ export default function StudentProfile() {
           {/* Action Buttons */}
           <div className="flex gap-4 mt-8">
             {!isEditing ? (
-              <button
-                onClick={() => setIsEditing(true)}
-                className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded-lg transition duration-200"
-              >
-                Modifier le profil
-              </button>
+              <>
+                <button
+                  onClick={() => setIsEditing(true)}
+                  className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded-lg transition duration-200"
+                >
+                  Modifier le profil
+                </button>
+                <button
+                  onClick={handleExportProfile}
+                  disabled={isExporting}
+                  className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white font-medium rounded-lg transition duration-200"
+                >
+                  <Download className="w-4 h-4" />
+                  {isExporting ? 'Exportation...' : 'Exporter PDF'}
+                </button>
+              </>
             ) : (
               <>
                 <button
@@ -181,7 +224,9 @@ export default function StudentProfile() {
                 <button
                   onClick={() => {
                     setIsEditing(false);
-                    setFormData({ firstName: profile.firstName, lastName: profile.lastName });
+                    if (profile) {
+                      setFormData({ firstName: profile.firstName, lastName: profile.lastName });
+                    }
                   }}
                   className="flex-1 bg-gray-400 hover:bg-gray-500 text-white font-medium py-2 rounded-lg transition duration-200"
                 >

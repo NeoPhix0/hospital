@@ -2,6 +2,8 @@ import { Request, Response } from "express";
 import * as HospitalService from "../services/hospital.service";
 import * as PaginationService from "../services/pagination.service";
 import { AuthRequest } from "../middlewares/authenticateToken";
+import { AppDataSource } from "../config/data-source";
+import { Hospital } from "../entities/hospital.entity";
 
 export const getProfile = async (req: AuthRequest, res: Response) => {
   try {
@@ -134,15 +136,15 @@ export const getApplications = async (req: AuthRequest, res: Response) => {
       return res.status(400).json({ message: "User ID not found in token" });
     }
 
-    const result = await PaginationService.getApplicationsWithPagination(
-      req.user.userId,
-      req.query
-    );
+    // Utiliser le service de pagination hospitalier avec userId
+    const { getHospitalApplicationsWithPagination } = await import('../services/hospitalPagination.service');
+    
+    const result = await getHospitalApplicationsWithPagination(req.user.userId, req.query);
 
     return res.status(200).json(result);
   } catch (error) {
     console.error("Get applications error:", error);
-    return res.status(500).json({ message: "Internal server error" });
+    return res.status(500).json({ message: error instanceof Error ? error.message : "Internal server error" });
   }
 };
 
@@ -157,6 +159,158 @@ export const getDashboard = async (req: AuthRequest, res: Response) => {
     return res.status(200).json(dashboard);
   } catch (error) {
     console.error("Get hospital dashboard error:", error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+export const acceptApplication = async (req: AuthRequest, res: Response) => {
+  try {
+    if (!req.user?.userId) {
+      return res.status(400).json({ message: "User ID not found in token" });
+    }
+
+    // Récupérer l'hôpital de l'utilisateur
+    const hospitalRepo = AppDataSource.getRepository(Hospital);
+    const hospital = await hospitalRepo.findOne({
+      where: { user: { id: req.user.userId } },
+    });
+
+    if (!hospital) {
+      return res.status(404).json({ message: "Hospital not found" });
+    }
+
+    const { applicationId } = req.params;
+    
+    // Appeler le service hospitalier pour accepter
+    const { acceptHospitalApplication } = await import('../services/hospitalApplication.service');
+    
+    await acceptHospitalApplication(hospital.id!, Number(applicationId));
+    
+    return res.status(200).json({ message: 'Application accepted successfully' });
+  } catch (error) {
+    console.error("Accept application error:", error);
+    return res.status(500).json({ message: error instanceof Error ? error.message : "Internal server error" });
+  }
+};
+
+export const rejectApplication = async (req: AuthRequest, res: Response) => {
+  try {
+    if (!req.user?.userId) {
+      return res.status(400).json({ message: "User ID not found in token" });
+    }
+
+    // Récupérer l'hôpital de l'utilisateur
+    const hospitalRepo = AppDataSource.getRepository(Hospital);
+    const hospital = await hospitalRepo.findOne({
+      where: { user: { id: req.user.userId } },
+    });
+
+    if (!hospital) {
+      return res.status(404).json({ message: "Hospital not found" });
+    }
+
+    const { applicationId } = req.params;
+    
+    // Appeler le service hospitalier pour rejeter
+    const { rejectHospitalApplication } = await import('../services/hospitalApplication.service');
+    
+    await rejectHospitalApplication(hospital.id!, Number(applicationId));
+    
+    return res.status(200).json({ message: 'Application rejected successfully' });
+  } catch (error) {
+    console.error("Reject application error:", error);
+    return res.status(500).json({ message: error instanceof Error ? error.message : "Internal server error" });
+  }
+};
+
+export const deleteHospitalService = async (req: AuthRequest, res: Response) => {
+  try {
+    if (!req.user?.userId) {
+      return res.status(400).json({ message: "User ID not found in token" });
+    }
+
+    // Récupérer l'hôpital de l'utilisateur
+    const hospitalRepo = AppDataSource.getRepository(Hospital);
+    const hospital = await hospitalRepo.findOne({
+      where: { user: { id: req.user.userId } },
+    });
+
+    if (!hospital) {
+      return res.status(404).json({ message: "Hospital not found" });
+    }
+
+    // Appeler directement le service
+    const { HospitalServiceService } = await import('../services/hospitalService.service');
+    const hospitalServiceService = new HospitalServiceService();
+    
+    const { serviceId } = req.params;
+    await hospitalServiceService.deleteService(Number(serviceId), hospital.id!);
+    
+    return res.status(200).json({ message: 'Service deleted successfully' });
+  } catch (error) {
+    console.error("Delete hospital service error:", error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+export const createHospitalService = async (req: AuthRequest, res: Response) => {
+  try {
+    if (!req.user?.userId) {
+      return res.status(400).json({ message: "User ID not found in token" });
+    }
+
+    // Récupérer l'hôpital de l'utilisateur
+    const hospitalRepo = AppDataSource.getRepository(Hospital);
+    const hospital = await hospitalRepo.findOne({
+      where: { user: { id: req.user.userId } },
+    });
+
+    if (!hospital) {
+      return res.status(404).json({ message: "Hospital not found" });
+    }
+
+    // Appeler directement le service
+    const { HospitalServiceService } = await import('../services/hospitalService.service');
+    const hospitalServiceService = new HospitalServiceService();
+    
+    const { name, description } = req.body;
+    const service = await hospitalServiceService.createService(hospital.id!, name, description);
+    
+    return res.status(201).json({
+      message: 'Service created successfully',
+      data: service,
+    });
+  } catch (error) {
+    console.error("Create hospital service error:", error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+export const getHospitalServices = async (req: AuthRequest, res: Response) => {
+  try {
+    if (!req.user?.userId) {
+      return res.status(400).json({ message: "User ID not found in token" });
+    }
+
+    // Récupérer l'hôpital de l'utilisateur
+    const hospitalRepo = AppDataSource.getRepository(Hospital);
+    const hospital = await hospitalRepo.findOne({
+      where: { user: { id: req.user.userId } },
+    });
+
+    if (!hospital) {
+      return res.status(404).json({ message: "Hospital not found" });
+    }
+
+    // Appeler directement le service
+    const { HospitalServiceService } = await import('../services/hospitalService.service');
+    const hospitalServiceService = new HospitalServiceService();
+    
+    const result = await hospitalServiceService.getServicesByHospital(hospital.id!, 1, 50);
+    
+    return res.status(200).json(result);
+  } catch (error) {
+    console.error("Get hospital services error:", error);
     return res.status(500).json({ message: "Internal server error" });
   }
 };

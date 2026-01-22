@@ -68,6 +68,35 @@ export const createDoctor = async (req: AuthRequest, res: Response) => {
   }
 };
 
+export const assignDoctorToHospital = async (req: AuthRequest, res: Response) => {
+  try {
+    const { doctorId } = req.params;
+    const { hospitalId } = req.params;
+
+    if (!doctorId || !hospitalId) {
+      return res.status(400).json({
+        message: "Doctor ID and Hospital ID are required",
+      });
+    }
+
+    const doctor = await AdminService.assignDoctorToHospital(Number(doctorId), Number(hospitalId));
+
+    return res.status(200).json({
+      message: "Doctor assigned to hospital successfully",
+      doctor,
+    });
+  } catch (error: any) {
+    console.error("Assign doctor to hospital error:", error);
+    if (error.message === "Doctor not found") {
+      return res.status(404).json({ message: error.message });
+    }
+    if (error.message === "Hospital not found") {
+      return res.status(404).json({ message: error.message });
+    }
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
 export const createHospital = async (req: AuthRequest, res: Response) => {
   try {
     const { email, password, name, address, phone } = req.body;
@@ -255,7 +284,8 @@ export const getDashboard = async (req: AuthRequest, res: Response) => {
 
 export const assignDoctorToServices = async (req: AuthRequest, res: Response) => {
   try {
-    const { doctorId, serviceIds } = req.body;
+    const { doctorId } = req.params;
+    const { serviceIds } = req.body;
 
     if (!doctorId || !Array.isArray(serviceIds) || serviceIds.length === 0) {
       return res.status(400).json({
@@ -263,7 +293,7 @@ export const assignDoctorToServices = async (req: AuthRequest, res: Response) =>
       });
     }
 
-    const doctor = await AdminService.assignDoctorToServices(doctorId, serviceIds);
+    const doctor = await AdminService.assignDoctorToServices(Number(doctorId), serviceIds);
 
     return res.status(200).json({
       message: "Doctor assigned to services successfully",
@@ -317,6 +347,26 @@ export const removeDoctorFromService = async (req: AuthRequest, res: Response) =
     if (error.message.includes("not found")) {
       return res.status(404).json({ message: error.message });
     }
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+export const getHospitalWithServices = async (req: AuthRequest, res: Response) => {
+  try {
+    const establishments = await AdminService.getHospitalWithServices();
+    return res.status(200).json(establishments);
+  } catch (error) {
+    console.error("Get hospitals with services error:", error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+export const getMonthlyStats = async (req: AuthRequest, res: Response) => {
+  try {
+    const monthlyStats = await AdminService.getMonthlyStats();
+    return res.status(200).json(monthlyStats);
+  } catch (error) {
+    console.error("Get monthly stats error:", error);
     return res.status(500).json({ message: "Internal server error" });
   }
 };

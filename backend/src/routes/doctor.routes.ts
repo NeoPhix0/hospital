@@ -16,6 +16,9 @@ router.use(requireRole([UserRole.DOCTOR]));
 router.get('/profile', DoctorController.getProfile);
 router.put('/profile', validate(UpdateDoctorProfileDTO), DoctorController.updateProfile);
 
+// Dashboard
+router.get('/dashboard', DoctorController.getDashboard);
+
 // Candidatures
 router.get('/applications', DoctorController.getApplications);
 router.post('/applications/:applicationId/accept', DoctorController.acceptApplication);

@@ -7,6 +7,7 @@ import { validate } from '../middlewares/validate.middleware';
 import { UserRole } from '../enums/userRole.enum';
 import { uploadMultiple, uploadSingle } from '../middlewares/upload.middleware';
 import { UpdateStudentProfileDTO } from '../dtos/validation.dto';
+import { simpleUpload } from '../controllers/simple-upload.controller';
 
 const router = Router();
 const dashboardController = new StudentDashboardController();
@@ -22,6 +23,7 @@ router.put('/profile', validate(UpdateStudentProfileDTO), StudentController.upda
 
 // Documents - Upload multiple ou single
 router.post('/documents', uploadMultiple, StudentController.uploadDocuments);
+router.post('/documents/simple', simpleUpload);
 router.post('/document', uploadSingle, StudentController.uploadSingleDocument);
 
 // Documents - Get et Delete

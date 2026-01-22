@@ -24,9 +24,14 @@ export default function CreateUser() {
 
   const canSubmit = useMemo(() => {
     if (!email || !password) return false;
-    if (role === "STUDENT") return !!firstName && !!lastName;
-    if (role === "DOCTOR") return !!firstName && !!lastName && hospitalId !== null;
-    if (role === "HOSPITAL") return !!hospitalName && !!address && !!phone;
+    
+    // Validation du mot de passe
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+    if (!passwordRegex.test(password)) return false;
+    
+    if (role === "STUDENT") return firstName.trim().length >= 2 && lastName.trim().length >= 2;
+    if (role === "DOCTOR") return firstName.trim().length >= 2 && lastName.trim().length >= 2 && hospitalId !== null;
+    if (role === "HOSPITAL") return hospitalName.trim().length >= 3 && address.trim().length >= 5 && phone.trim().length > 0;
     return false;
   }, [role, email, password, firstName, lastName, hospitalId, hospitalName, address, phone]);
 
@@ -117,8 +122,11 @@ export default function CreateUser() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              placeholder="Mot de passe initial"
+              placeholder="8+ chars, majuscule, minuscule, chiffre"
             />
+            <p className="text-xs text-gray-500 mt-1">
+              Minimum 8 caractères: 1 majuscule, 1 minuscule, 1 chiffre
+            </p>
           </div>
         </div>
 
@@ -130,18 +138,28 @@ export default function CreateUser() {
               <input
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  firstName.trim().length > 0 && firstName.trim().length < 2 ? 'border-red-300' : 'border-gray-300'
+                }`}
                 placeholder="Prénom"
               />
+              {firstName.trim().length > 0 && firstName.trim().length < 2 && (
+                <p className="text-xs text-red-500 mt-1">Le prénom doit contenir au moins 2 caractères</p>
+              )}
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Nom</label>
               <input
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  lastName.trim().length > 0 && lastName.trim().length < 2 ? 'border-red-300' : 'border-gray-300'
+                }`}
                 placeholder="Nom"
               />
+              {lastName.trim().length > 0 && lastName.trim().length < 2 && (
+                <p className="text-xs text-red-500 mt-1">Le nom doit contenir au moins 2 caractères</p>
+              )}
             </div>
           </div>
         )}
@@ -174,18 +192,28 @@ export default function CreateUser() {
                 <input
                   value={hospitalName}
                   onChange={(e) => setHospitalName(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                    hospitalName.trim().length > 0 && hospitalName.trim().length < 3 ? 'border-red-300' : 'border-gray-300'
+                  }`}
                   placeholder="CHU Alger"
                 />
+                {hospitalName.trim().length > 0 && hospitalName.trim().length < 3 && (
+                  <p className="text-xs text-red-500 mt-1">Le nom doit contenir au moins 3 caractères</p>
+                )}
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Téléphone</label>
                 <input
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                    phone.trim().length > 0 && phone.trim().length < 5 ? 'border-red-300' : 'border-gray-300'
+                  }`}
                   placeholder="+213..."
                 />
+                {phone.trim().length > 0 && phone.trim().length < 5 && (
+                  <p className="text-xs text-red-500 mt-1">Le téléphone doit contenir au moins 5 caractères</p>
+                )}
               </div>
             </div>
             <div>
@@ -193,9 +221,14 @@ export default function CreateUser() {
               <input
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  address.trim().length > 0 && address.trim().length < 5 ? 'border-red-300' : 'border-gray-300'
+                }`}
                 placeholder="Adresse complète"
               />
+              {address.trim().length > 0 && address.trim().length < 5 && (
+                <p className="text-xs text-red-500 mt-1">L'adresse doit contenir au moins 5 caractères</p>
+              )}
             </div>
           </div>
         )}
@@ -210,30 +243,6 @@ export default function CreateUser() {
             Créer l’utilisateur
           </button>
         </div>
-      </div>
-    </div>
-  );
-}
-
-export default function CreateUser() {
-  return (
-    <div className="space-y-8">
-      <h2 className="text-2xl font-bold">Créer un utilisateur</h2>
-
-      <div className="bg-white rounded-xl shadow p-6">
-        <form className="space-y-4">
-          <input type="text" placeholder="Nom" className="w-full p-3 border rounded-lg" />
-          <input type="email" placeholder="Email" className="w-full p-3 border rounded-lg" />
-          <select className="w-full p-3 border rounded-lg">
-            <option>Étudiant</option>
-            <option>Hôpital</option>
-            <option>Médecin</option>
-          </select>
-
-          <button className="px-4 py-2 bg-green-500 text-white rounded-lg">
-            Enregistrer
-          </button>
-        </form>
       </div>
     </div>
   );

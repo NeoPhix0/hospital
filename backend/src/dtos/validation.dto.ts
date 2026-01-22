@@ -23,7 +23,28 @@ export class LoginDTO {
 // }
 
 // Student DTOs
-export class CreateStudentDTO {}
+export class CreateStudentDTO {
+  @IsEmail({}, { message: 'Invalid email format' })
+  email!: string;
+
+  @IsString()
+  @MinLength(8, { message: 'Password must be at least 8 characters' })
+  @MaxLength(100)
+  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/, {
+    message: 'Password must contain at least one uppercase letter, one lowercase letter, and one number',
+  })
+  password!: string;
+
+  @IsString()
+  @MinLength(2, { message: 'First name must be at least 2 characters' })
+  @MaxLength(50, { message: 'First name cannot exceed 50 characters' })
+  firstName!: string;
+
+  @IsString()
+  @MinLength(2, { message: 'Last name must be at least 2 characters' })
+  @MaxLength(50, { message: 'Last name cannot exceed 50 characters' })
+  lastName!: string;
+}
 
 export class UpdateStudentProfileDTO {
   @IsOptional()
@@ -153,6 +174,27 @@ export class UpdateInternshipDTO {
 
 // Doctor DTOs
 export class CreateDoctorDTO {
+  @IsEmail({}, { message: 'Invalid email format' })
+  email!: string;
+
+  @IsString()
+  @MinLength(8, { message: 'Password must be at least 8 characters' })
+  @MaxLength(100)
+  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/, {
+    message: 'Password must contain at least one uppercase letter, one lowercase letter, and one number',
+  })
+  password!: string;
+
+  @IsString()
+  @MinLength(2, { message: 'First name must be at least 2 characters' })
+  @MaxLength(50, { message: 'First name cannot exceed 50 characters' })
+  firstName!: string;
+
+  @IsString()
+  @MinLength(2, { message: 'Last name must be at least 2 characters' })
+  @MaxLength(50, { message: 'Last name cannot exceed 50 characters' })
+  lastName!: string;
+
   @IsInt()
   @IsPositive({ message: 'Hospital ID must be a positive number' })
   hospitalId!: number;

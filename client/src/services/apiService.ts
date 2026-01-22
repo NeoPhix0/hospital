@@ -16,22 +16,35 @@ class ApiService {
     // Add token to requests
     this.api.interceptors.request.use((config) => {
       const token = localStorage.getItem('token');
+      console.log('API Service - Token from localStorage:', token ? 'exists' : 'missing');
+      console.log('API Service - Request URL:', config.url);
+      console.log('API Service - Request method:', config.method);
+      
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
+        console.log('API Service - Authorization header added');
+      } else {
+        console.log('API Service - No token found, request will be unauthorized');
       }
       return config;
     });
 
     // Handle responses
     this.api.interceptors.response.use(
-      (response) => response.data,
+      (response) => {
+        console.log('API Service - Response:', response.status, response.config.url);
+        console.log('API Service - Response data:', response.data);
+        return response.data;
+      },
       (error) => {
+        console.log('API Service - Error:', error.response?.status, error.response?.config?.url);
+        console.log('API Service - Error data:', error.response?.data);
+        
         if (error.response?.status === 401) {
           localStorage.removeItem('token');
-          localStorage.removeItem('user');
           window.location.href = '/login';
         }
-        return Promise.reject(error.response?.data || error);
+        return Promise.reject(error);
       }
     );
   }
@@ -39,10 +52,6 @@ class ApiService {
   // Auth
   login(email: string, password: string) {
     return this.api.post('/auth/login', { email, password });
-  }
-
-  register(email: string, password: string, firstName: string, lastName: string) {
-    return this.api.post('/auth/register', { email, password, firstName, lastName });
   }
 
   // Student
@@ -107,6 +116,15 @@ class ApiService {
     return this.api.post(`/doctor/applications/${applicationId}/reject`, {});
   }
 
+  // Hospital-specific methods
+  acceptHospitalApplication(applicationId: number) {
+    return this.api.post(`/hospital/applications/${applicationId}/accept`, {});
+  }
+
+  rejectHospitalApplication(applicationId: number) {
+    return this.api.post(`/hospital/applications/${applicationId}/reject`, {});
+  }
+
   getDoctorEvaluations() {
     return this.api.get('/doctor/evaluations');
   }
@@ -117,6 +135,10 @@ class ApiService {
 
   updateEvaluation(evaluationId: number, score?: number, comments?: string) {
     return this.api.put(`/doctor/evaluations/${evaluationId}`, { score, comments });
+  }
+
+  exportDoctorProfilePDF() {
+    return this.api.get('/export/doctor/profile/pdf', { responseType: 'blob' });
   }
 
   // Hospital
@@ -194,6 +216,14 @@ class ApiService {
     return this.api.get('/admin/users', { params: { role } });
   }
 
+  getAdminEstablishments() {
+    return this.api.get('/admin/establishments');
+  }
+
+  getAdminMonthlyStats() {
+    return this.api.get('/admin/monthly-stats');
+  }
+
   getUserById(userId: number) {
     return this.api.get(`/admin/users/${userId}`);
   }
@@ -208,6 +238,19 @@ class ApiService {
 
   createHospital(data: Record<string, unknown>) {
     return this.api.post('/admin/users/hospital', data);
+  }
+
+  // Additional Admin Exports
+  exportHospitalsExcel() {
+    return this.api.get('/export/hospitals/excel', { responseType: 'blob' });
+  }
+
+  exportDoctorsExcel() {
+    return this.api.get('/export/doctors/excel', { responseType: 'blob' });
+  }
+
+  exportGlobalStatsPDF() {
+    return this.api.get('/export/global-stats/pdf', { responseType: 'blob' });
   }
 
   deactivateUser(userId: number) {

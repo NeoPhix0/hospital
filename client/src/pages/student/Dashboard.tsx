@@ -131,31 +131,7 @@ export default function StudentDashboard() {
             <h2 className="text-xl font-bold text-gray-800">Candidatures Récentes</h2>
           </div>
           <div className="p-6">
-            {dashboard?.recentApplications && dashboard.recentApplications.length > 0 ? (
-              <div className="space-y-4">
-                {dashboard.recentApplications.map((app: any, idx: number) => (
-                  <div key={idx} className="p-4 bg-gray-50 rounded-lg">
-                    <p className="font-medium text-gray-800">{app.internshipTitle || 'Stage'}</p>
-                    <p className="text-sm text-gray-600 mt-1">
-                      Status:{' '}
-                      <span
-                        className={`font-medium ${
-                          app.status === 'ACCEPTED'
-                            ? 'text-green-600'
-                            : app.status === 'REJECTED'
-                            ? 'text-red-600'
-                            : 'text-yellow-600'
-                        }`}
-                      >
-                        {app.status}
-                      </span>
-                    </p>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-gray-600">Aucune candidature récente</p>
-            )}
+            <p className="text-gray-600 text-center">Aucune candidature récente</p>
           </div>
         </div>
 

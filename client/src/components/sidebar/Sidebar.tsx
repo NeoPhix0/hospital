@@ -3,17 +3,16 @@ import { sidebarConfig } from "./sidebar.config";
 import type { UserRole } from "../../types/userRole";
 import { LogOut } from "lucide-react";
 import logo from "../../assets/logo.svg";
-import { useAuth } from "../../contexts/AuthContext";
 
 interface SidebarProps {
   role: UserRole;
   isOpen: boolean;
   onClose: () => void;
+  logout: () => void;
 }
 
-export default function Sidebar({ role, isOpen, onClose }: SidebarProps) {
+export default function Sidebar({ role, isOpen, onClose, logout }: SidebarProps) {
   const links = sidebarConfig[role];
-  const { logout } = useAuth();
 
   return (
     <>
@@ -28,7 +27,7 @@ export default function Sidebar({ role, isOpen, onClose }: SidebarProps) {
       <aside
         className={`
             fixed top-0 left-0 z-50
-            h-screen w-64 bg-slate-900 text-white flex flex-col
+            h-screen w-64 md:w-64 sm:w-56 bg-slate-900 text-white flex flex-col
             transform transition-transform duration-300
             ${isOpen ? "translate-x-0" : "-translate-x-full"} 
             md:translate-x-0
@@ -43,7 +42,6 @@ export default function Sidebar({ role, isOpen, onClose }: SidebarProps) {
             <NavLink
               key={link.path}
               to={link.path}
-              end
               onClick={onClose}
               className={({ isActive }) =>
                 `block px-4 py-2 rounded-lg transition

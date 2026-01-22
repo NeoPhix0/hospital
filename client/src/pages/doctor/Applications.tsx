@@ -38,32 +38,32 @@ export default function DoctorApplications() {
   const handleAccept = async (applicationId: string) => {
     try {
       setActionLoading(applicationId);
-      await apiService.acceptApplication(applicationId);
+      await apiService.acceptApplication(Number(applicationId));
       setApplications(
         applications.map((app) =>
           app.id === applicationId ? { ...app, status: 'ACCEPTED' } : app
         )
       );
-    } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to accept application');
+    } catch (error) {
+      console.error('Error accepting application:', error);
     } finally {
-      setActionLoading(null);
+      setActionLoading('');
     }
   };
 
   const handleReject = async (applicationId: string) => {
     try {
       setActionLoading(applicationId);
-      await apiService.rejectApplication(applicationId);
+      await apiService.rejectApplication(Number(applicationId));
       setApplications(
         applications.map((app) =>
           app.id === applicationId ? { ...app, status: 'REJECTED' } : app
         )
       );
-    } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to reject application');
+    } catch (error) {
+      console.error('Error rejecting application:', error);
     } finally {
-      setActionLoading(null);
+      setActionLoading('');
     }
   };
 

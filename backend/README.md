@@ -383,7 +383,7 @@ GET /services                     # List all hospital services
 - id: number
 - student: Student (N:1)
 - doctor: Doctor (N:1)
-- score: number (0-20)
+- score: number (0-100)
 - comments: string
 - createdAt: Date
 - updatedAt: Date
@@ -422,7 +422,6 @@ GET /services                     # List all hospital services
 1. Doctor views applications (filtered by assigned services only)
 2. Accepts or rejects application
 3. Status: ACCEPTED or REJECTED
-4. Student receives notification
 ```
 
 ### Phase 5: Evaluation (Doctor)

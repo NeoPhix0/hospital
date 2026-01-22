@@ -23,8 +23,15 @@ router.put('/internships/:internshipId', validate(UpdateInternshipDTO), Hospital
 
 // Candidatures
 router.get('/applications', HospitalController.getApplications);
+router.post('/applications/:applicationId/accept', HospitalController.acceptApplication);
+router.post('/applications/:applicationId/reject', HospitalController.rejectApplication);
 
 // Tableau de bord
 router.get('/dashboard', HospitalController.getDashboard);
+
+// Services - Rediriger vers la route avec hospitalId
+router.get('/services', HospitalController.getHospitalServices);
+router.post('/services', HospitalController.createHospitalService);
+router.delete('/services/:serviceId', HospitalController.deleteHospitalService);
 
 export default router;

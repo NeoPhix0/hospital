@@ -1,10 +1,10 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import AppLayout from './layouts/AppLayout';
 
 // Pages
 import Login from './pages/Login';
-import Register from './pages/Register';
 import Unauthorized from './pages/Unauthorized';
 import DashboardRedirect from './pages/DashboardRedirect';
 
@@ -20,10 +20,11 @@ import StudentDocuments from './pages/student/Documents';
 import DoctorDashboard from './pages/doctor/Dashboard';
 import DoctorApplications from './pages/doctor/Applications';
 import DoctorEvaluations from './pages/doctor/Evaluations';
+import DoctorProfile from './pages/doctor/Profile';
 
 // Hospital Pages
 import HospitalDashboard from './pages/hospital/Dashboard';
-import HospitalInternships from './pages/hospital/Internships';
+import HospitalInternships from './pages/hospital/Internships.tsx';
 import HospitalServices from './pages/hospital/Services';
 import HospitalApplications from './pages/hospital/Applications';
 
@@ -31,6 +32,9 @@ import HospitalApplications from './pages/hospital/Applications';
 import AdminDashboard from './pages/admin/Dashboard';
 import AdminUsers from './pages/admin/Users/UsersList';
 import CreateUser from './pages/admin/Users/CreateUser';
+import EditUser from './pages/admin/Users/EditUser';
+import Establishments from './pages/admin/Establishments/Establishments';
+import Reports from './pages/admin/Reports/Reports';
 
 export default function App() {
   return (
@@ -39,7 +43,6 @@ export default function App() {
         <Routes>
           {/* Public Routes */}
           <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
           <Route path="/unauthorized" element={<Unauthorized />} />
 
           {/* Dashboard Redirect */}
@@ -52,12 +55,15 @@ export default function App() {
             }
           />
 
+          
           {/* Student Routes */}
           <Route
             path="/student"
             element={
               <ProtectedRoute allowedRoles={['STUDENT']}>
-                <Navigate to="/student/dashboard" replace />
+                <AppLayout role="STUDENT">
+                  <Navigate to="/student/dashboard" replace />
+                </AppLayout>
               </ProtectedRoute>
             }
           />
@@ -65,7 +71,9 @@ export default function App() {
             path="/student/dashboard"
             element={
               <ProtectedRoute allowedRoles={['STUDENT']}>
-                <StudentDashboard />
+                <AppLayout role="STUDENT">
+                  <StudentDashboard />
+                </AppLayout>
               </ProtectedRoute>
             }
           />
@@ -73,7 +81,9 @@ export default function App() {
             path="/student/internships"
             element={
               <ProtectedRoute allowedRoles={['STUDENT']}>
-                <StudentInternships />
+                <AppLayout role="STUDENT">
+                  <StudentInternships />
+                </AppLayout>
               </ProtectedRoute>
             }
           />
@@ -81,7 +91,9 @@ export default function App() {
             path="/student/applications"
             element={
               <ProtectedRoute allowedRoles={['STUDENT']}>
-                <StudentApplications />
+                <AppLayout role="STUDENT">
+                  <StudentApplications />
+                </AppLayout>
               </ProtectedRoute>
             }
           />
@@ -89,7 +101,9 @@ export default function App() {
             path="/student/evaluations"
             element={
               <ProtectedRoute allowedRoles={['STUDENT']}>
-                <StudentEvaluations />
+                <AppLayout role="STUDENT">
+                  <StudentEvaluations />
+                </AppLayout>
               </ProtectedRoute>
             }
           />
@@ -97,7 +111,9 @@ export default function App() {
             path="/student/profile"
             element={
               <ProtectedRoute allowedRoles={['STUDENT']}>
-                <StudentProfile />
+                <AppLayout role="STUDENT">
+                  <StudentProfile />
+                </AppLayout>
               </ProtectedRoute>
             }
           />
@@ -105,7 +121,9 @@ export default function App() {
             path="/student/documents"
             element={
               <ProtectedRoute allowedRoles={['STUDENT']}>
-                <StudentDocuments />
+                <AppLayout role="STUDENT">
+                  <StudentDocuments />
+                </AppLayout>
               </ProtectedRoute>
             }
           />
@@ -115,7 +133,9 @@ export default function App() {
             path="/doctor"
             element={
               <ProtectedRoute allowedRoles={['DOCTOR']}>
-                <Navigate to="/doctor/dashboard" replace />
+                <AppLayout role="DOCTOR">
+                  <Navigate to="/doctor/dashboard" replace />
+                </AppLayout>
               </ProtectedRoute>
             }
           />
@@ -123,7 +143,9 @@ export default function App() {
             path="/doctor/dashboard"
             element={
               <ProtectedRoute allowedRoles={['DOCTOR']}>
-                <DoctorDashboard />
+                <AppLayout role="DOCTOR">
+                  <DoctorDashboard />
+                </AppLayout>
               </ProtectedRoute>
             }
           />
@@ -131,7 +153,9 @@ export default function App() {
             path="/doctor/applications"
             element={
               <ProtectedRoute allowedRoles={['DOCTOR']}>
-                <DoctorApplications />
+                <AppLayout role="DOCTOR">
+                  <DoctorApplications />
+                </AppLayout>
               </ProtectedRoute>
             }
           />
@@ -139,7 +163,19 @@ export default function App() {
             path="/doctor/evaluations"
             element={
               <ProtectedRoute allowedRoles={['DOCTOR']}>
-                <DoctorEvaluations />
+                <AppLayout role="DOCTOR">
+                  <DoctorEvaluations />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/doctor/profile"
+            element={
+              <ProtectedRoute allowedRoles={['DOCTOR']}>
+                <AppLayout role="DOCTOR">
+                  <DoctorProfile />
+                </AppLayout>
               </ProtectedRoute>
             }
           />
@@ -149,7 +185,9 @@ export default function App() {
             path="/hospital"
             element={
               <ProtectedRoute allowedRoles={['HOSPITAL']}>
-                <Navigate to="/hospital/dashboard" replace />
+                <AppLayout role="HOSPITAL">
+                  <Navigate to="/hospital/dashboard" replace />
+                </AppLayout>
               </ProtectedRoute>
             }
           />
@@ -157,7 +195,9 @@ export default function App() {
             path="/hospital/dashboard"
             element={
               <ProtectedRoute allowedRoles={['HOSPITAL']}>
-                <HospitalDashboard />
+                <AppLayout role="HOSPITAL">
+                  <HospitalDashboard />
+                </AppLayout>
               </ProtectedRoute>
             }
           />
@@ -165,7 +205,9 @@ export default function App() {
             path="/hospital/internships"
             element={
               <ProtectedRoute allowedRoles={['HOSPITAL']}>
-                <HospitalInternships />
+                <AppLayout role="HOSPITAL">
+                  <HospitalInternships />
+                </AppLayout>
               </ProtectedRoute>
             }
           />
@@ -173,7 +215,9 @@ export default function App() {
             path="/hospital/services"
             element={
               <ProtectedRoute allowedRoles={['HOSPITAL']}>
-                <HospitalServices />
+                <AppLayout role="HOSPITAL">
+                  <HospitalServices />
+                </AppLayout>
               </ProtectedRoute>
             }
           />
@@ -181,7 +225,9 @@ export default function App() {
             path="/hospital/applications"
             element={
               <ProtectedRoute allowedRoles={['HOSPITAL']}>
-                <HospitalApplications />
+                <AppLayout role="HOSPITAL">
+                  <HospitalApplications />
+                </AppLayout>
               </ProtectedRoute>
             }
           />
@@ -191,7 +237,9 @@ export default function App() {
             path="/admin"
             element={
               <ProtectedRoute allowedRoles={['ADMIN']}>
-                <Navigate to="/admin/dashboard" replace />
+                <AppLayout role="ADMIN">
+                  <Navigate to="/admin/dashboard" replace />
+                </AppLayout>
               </ProtectedRoute>
             }
           />
@@ -199,7 +247,9 @@ export default function App() {
             path="/admin/dashboard"
             element={
               <ProtectedRoute allowedRoles={['ADMIN']}>
-                <AdminDashboard />
+                <AppLayout role="ADMIN">
+                  <AdminDashboard />
+                </AppLayout>
               </ProtectedRoute>
             }
           />
@@ -207,7 +257,9 @@ export default function App() {
             path="/admin/users"
             element={
               <ProtectedRoute allowedRoles={['ADMIN']}>
-                <AdminUsers />
+                <AppLayout role="ADMIN">
+                  <AdminUsers />
+                </AppLayout>
               </ProtectedRoute>
             }
           />
@@ -215,7 +267,42 @@ export default function App() {
             path="/admin/users/create"
             element={
               <ProtectedRoute allowedRoles={['ADMIN']}>
-                <CreateUser />
+                <AppLayout role="ADMIN">
+                  <CreateUser />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/admin/users/edit/:id"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN']}>
+                <AppLayout role="ADMIN">
+                  <EditUser />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/admin/establishments"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN']}>
+                <AppLayout role="ADMIN">
+                  <Establishments />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/admin/reports"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN']}>
+                <AppLayout role="ADMIN">
+                  <Reports />
+                </AppLayout>
               </ProtectedRoute>
             }
           />
